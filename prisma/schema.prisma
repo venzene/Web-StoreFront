@@ -1,0 +1,125 @@
+// Prisma Schema for Web-StoreFront
+// PostgreSQL database with Prisma ORM
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== USER ====================
+model User {
+  id                   String    @id @default(cuid())
+  email                String    @unique
+  password             String
+  resetToken           String?
+  resetTokenExpiration DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  // Relations
+  cartItems CartItem[]
+  products  Product[]
+  orders    Order[]
+
+  @@index([email])
+  @@index([resetToken])
+  @@map("webStoreFront_user")
+}
+
+// ==================== PRODUCT ====================
+model Product {
+  id          String   @id @default(cuid())
+  title       String
+  price       Decimal  @db.Decimal(10, 2)
+  description String
+  imageUrl    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cartItems CartItem[]
+
+  @@index([userId])
+  @@index([title])
+  @@map("webStoreFront_product")
+}
+
+// ==================== CART ITEM ====================
+// Junction table for user's shopping cart (replaces embedded array in MongoDB)
+model CartItem {
+  id        String   @id @default(cuid())
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  // Ensure a user can only have one cart entry per product
+  @@unique([userId, productId])
+  @@index([userId])
+  @@index([productId])
+  @@map("webStoreFront_cart_item")
+}
+
+// ==================== ORDER ====================
+model Order {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Store user email at time of order (in case user is deleted later)
+  userEmail String
+
+  // Relations
+  userId String?
+  user   User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items  OrderItem[]
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("webStoreFront_order")
+}
+
+// ==================== ORDER ITEM ====================
+// Stores product snapshot at order time (preserves price/details even if product changes/deleted)
+model OrderItem {
+  id       String @id @default(cuid())
+  quantity Int
+
+  // Product snapshot at time of order
+  productTitle       String
+  productPrice       Decimal @db.Decimal(10, 2)
+  productDescription String
+  productImageUrl    String
+
+  // Original product reference (nullable - product may be deleted)
+  originalProductId String?
+
+  // Relations
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("webStoreFront_order_item")
+}
+
+// ==================== SESSION ====================
+// Table for connect-pg-simple session store
+model Session {
+  sid    String   @id @db.VarChar(255)
+  sess   Json
+  expire DateTime @db.Timestamptz(6)
+
+  @@index([expire], name: "IDX_webStoreFront_session_expire")
+  @@map("webStoreFront_session")
+}

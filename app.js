@@ -1,26 +1,28 @@
+// Load environment variables from .env file
+require('dotenv').config();
+
 const path = require('path');
 
 const express = require('express');
 const bodyParser = require('body-parser');
-const mongoose = require('mongoose');
 const session = require('express-session');
-const MongoDBStore = require('connect-mongodb-session')(session);
+const pgSession = require('connect-pg-simple')(session);
 const { doubleCsrf } = require('csrf-csrf');
 const flash = require('connect-flash');
 const multer = require('multer');
 const cookieParser = require('cookie-parser');
 
 const errorController = require('./controllers/error');
-const User = require('./models/user');
+const prisma = require('./lib/prisma');
 
 // Load from environment variables - see .env.example for required variables
-const MONGODB_URI = process.env.MONGODB_URI;
+const DATABASE_URL = process.env.DATABASE_URL;
 const SESSION_SECRET = process.env.SESSION_SECRET;
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3001;
 
 // Validate required environment variables
-if (!MONGODB_URI) {
-    console.error('ERROR: MONGODB_URI environment variable is not set');
+if (!DATABASE_URL) {
+    console.error('ERROR: DATABASE_URL environment variable is not set');
     process.exit(1);
 }
 if (!SESSION_SECRET) {
@@ -29,9 +31,13 @@ if (!SESSION_SECRET) {
 }
 
 const app = express();
-const store = new MongoDBStore({
-    uri: MONGODB_URI,
-    collection: 'sessions'
+
+// PostgreSQL session store configuration
+// Uses the same DATABASE_URL as Prisma
+const sessionStore = new pgSession({
+    conString: DATABASE_URL,
+    tableName: 'webStoreFront_session',  // Must match the Session model in Prisma schema
+    createTableIfMissing: false  // We'll create it via Prisma migration
 });
 
 // CSRF Protection setup using double-submit cookie pattern
@@ -87,7 +93,15 @@ app.use(cookieParser());  // Parse cookies for CSRF token
 app.use(multer({storage: fileStorage, fileFilter: fileFilter }).single('image'));  // Handle single image uploads
 app.use(express.static(path.join(__dirname, 'public')));  // Serve static assets (CSS, JS)
 app.use('/images', express.static(path.join(__dirname, 'images')));  // Serve uploaded images
-app.use(session({secret: SESSION_SECRET, resave: false, saveUninitialized: false, store: store}));  // Session management
+app.use(session({
+    secret: SESSION_SECRET, 
+    resave: false, 
+    saveUninitialized: false, 
+    store: sessionStore,
+    cookie: {
+        maxAge: 30 * 24 * 60 * 60 * 1000  // 30 days
+    }
+}));
 
 app.use(doubleCsrfProtection);  // Apply CSRF protection to all routes
 app.use(flash());  // Enable flash messages for user feedback
@@ -106,25 +120,25 @@ app.use((req, res, next) => {
 })
 
 /**
- * Middleware to load the full user document from the database
- * Attaches the Mongoose user model to req.user for use in route handlers
- * This enables methods like req.user.addToCart(), req.user.clearCart(), etc.
+ * Middleware to load the full user from the database using Prisma
+ * Attaches the user object to req.user for use in route handlers
  */
-app.use((req, res, next) => {
+app.use(async (req, res, next) => {
     if(!req.session.user) {
         return next();  // No session user, skip database lookup
     }
-    User.findById(req.session.user._id)
-    .then(user => {
+    try {
+        const user = await prisma.user.findUnique({
+            where: { id: req.session.user.id }
+        });
         if(!user) {
             return next();  // User not found in database
         }
-        req.user = user;  // Attach full user model to request
+        req.user = user;  // Attach user to request
         next();
-    })
-    .catch(err => {
+    } catch (err) {
         next(new Error(err));
-    });
+    }
 });
 
 app.use('/admin', adminRoutes);
@@ -136,17 +150,40 @@ app.get('/500', errorController.get500);
 app.use(errorController.get404);
 
 app.use((error, req, res, next) => {
+    console.error('Server Error:', error);
     res.status(500).render('500',{
     path:'/500',
     pageTitle: 'Error',
-    isAuthenticated: req.session.isLoggedIn
+    isAuthenticated: req.session.isLoggedIn,
+    csrfToken: res.locals.csrfToken || ''
   });
 })
 
-mongoose.connect(MONGODB_URI)
-.then( result => {
-    app.listen(PORT);
-    console.log(`Server running on port ${PORT}. Connected to MongoDB!`);
-})
-.catch(err => console.log(err));
+// Start server after verifying database connection
+async function startServer() {
+    try {
+        // Test database connection
+        await prisma.$connect();
+        console.log('Connected to PostgreSQL database');
+        
+        app.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
+    } catch (err) {
+        console.error('Failed to connect to database:', err);
+        process.exit(1);
+    }
+}
 
+startServer();
+
+// Graceful shutdown
+process.on('SIGINT', async () => {
+    await prisma.$disconnect();
+    process.exit(0);
+});
+
+process.on('SIGTERM', async () => {
+    await prisma.$disconnect();
+    process.exit(0);
+});

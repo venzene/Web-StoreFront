@@ -2,6 +2,6 @@
     <% if(isAuthenticated) { %>
         <input type="hidden" name="_csrf" value="<%=csrfToken%>">
         <button class="btn" type="submit" onclick="this.disabled=true; this.textContent='Adding...'; this.form.submit();">Add To Cart</button>
-        <input type="hidden" name="productId" value="<%= product._id %>">
+        <input type="hidden" name="productId" value="<%= product.id %>">
     <% } %>
 </form>

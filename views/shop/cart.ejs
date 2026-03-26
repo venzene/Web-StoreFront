@@ -15,15 +15,16 @@
                 <% let cartTotal = 0; %>
                 <ul class="card cart__item-list">
                     <% products.forEach(p => { %>
-                        <% const itemSubtotal = p.quantity * p.productId.price; %>
+                        <% const price = parseFloat(p.productId.price); %>
+                        <% const itemSubtotal = p.quantity * price; %>
                         <% cartTotal += itemSubtotal; %>
                         <li class="cart__item">
                             <h1><%= p.productId.title %></h1>
-                            <p class="cart__item-price">Price: $<%= p.productId.price.toFixed(2) %></p>
+                            <p class="cart__item-price">Price: $<%= price.toFixed(2) %></p>
                             <h2>Quantity: <%= p.quantity %></h2>
                             <p class="cart__item-subtotal"><strong>Subtotal: $<%= itemSubtotal.toFixed(2) %></strong></p>
                             <form action="/cart-delete-item" method="POST">
-                                <input type="hidden" value="<%= p.productId._id %>" name="productId">
+                                <input type="hidden" value="<%= p.productId.id %>" name="productId">
                                 <input type="hidden" name="_csrf" value="<%=csrfToken%>">
                                 <button class="btn danger" type="submit" onclick="this.disabled=true; this.textContent='Removing...'; this.form.submit();">Delete</button>
                             </form>
