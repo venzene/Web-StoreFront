@@ -1,0 +1,29 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017/shop
+      - SESSION_SECRET=docker-dev-secret-change-in-production
+      - PORT=3000
+      - BASE_URL=http://localhost:3000
+    depends_on:
+      - mongo
+    volumes:
+      - ./images:/app/images
+      - ./data/invoices:/app/data/invoices
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+volumes:
+  mongo_data:

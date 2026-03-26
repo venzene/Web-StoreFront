@@ -21,10 +21,14 @@ router.post(
       body('title')
         .isString()
         .isLength({ min: 3 })
+        .withMessage('Title must be at least 3 characters long.')
         .trim(),
-      body('price').isFloat(),
+      body('price')
+        .isFloat({ gt: 0 })
+        .withMessage('Price must be a valid number greater than 0.'),
       body('description')
         .isLength({ min: 5, max: 400 })
+        .withMessage('Description must be between 5 and 400 characters.')
         .trim()
     ],
     isAuth,
@@ -39,10 +43,14 @@ router.post(
       body('title')
         .isString()
         .isLength({ min: 3 })
+        .withMessage('Title must be at least 3 characters long.')
         .trim(),
-      body('price').isFloat(),
+      body('price')
+        .isFloat({ gt: 0 })
+        .withMessage('Price must be a valid number greater than 0.'),
       body('description')
         .isLength({ min: 5, max: 400 })
+        .withMessage('Description must be between 5 and 400 characters.')
         .trim()
     ],
     isAuth,

@@ -33,10 +33,12 @@ exports.postAddProduct = (req,res,next)=>{
           validationErrors: []
         });
     }
+    
+    const imageUrl = image.path;
     const errors = validationResult(req);
 
     if(!errors.isEmpty()) {
-        return res.status(422).render('admin/add-product', {
+        return res.status(422).render('admin/edit-product', {
             pageTitle: 'Add Product',
             path: '/admin/add-product',
             editing: false,
@@ -46,13 +48,10 @@ exports.postAddProduct = (req,res,next)=>{
             product: {
                 title: title,
                 price: price,
-                description: description,
-                imageUrl: imageUrl
+                description: description
             }
         });
     }
-
-    const imageUrl = image.path;
 
     const product = new Product({title: title, price: price, description: description, imageUrl: imageUrl, userId: req.user});
     product.save()
@@ -61,21 +60,6 @@ exports.postAddProduct = (req,res,next)=>{
         res.redirect('/admin/products');
     })
     .catch(err => {
-        // return res.status(500).render('admin/add-product', {
-        //     pageTitle: 'Add Product',
-        //     path: '/admin/add-product',
-        //     editing: false,
-        //     hasError: true,
-        //     errorMessage: 'DB opertaion failed !!',
-        //     validationErrors: [],
-        //     product: {
-        //         title: title,
-        //         price: price,
-        //         description: description,
-        //         imageUrl: imageUrl
-        //     }
-        // });
-        // res.redirect('/500');
         const error = new Error(err);
         error.httpStatusCode= 500;
         return next(error);
@@ -133,7 +117,6 @@ exports.postEditProduct = (req, res, next) => {
         });
     }
     Product.findById(prodId).then(product => {
-        // throw new Error(err);
         if(product.userId.toString() !==req.user._id.toString()) {
             return res.redirect('/');
         }

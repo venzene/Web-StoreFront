@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const PDFDocument = require('pdfkit')
-const stripe = require('stripe')('xyz');
+const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
 const Product = require('../models/product');
 const Order = require('../models/order');
@@ -97,7 +97,8 @@ exports.getCart = (req, res, next) => {
         res.render('shop/cart', {
           path: '/cart',
           pageTitle: 'Your Cart',
-          products: products
+          products: products,
+          successMessage: req.flash('success')
         });
       })
       .catch(err => {
@@ -114,7 +115,7 @@ exports.postCart =(req, res, next) => {
         return req.user.addToCart(product);
     })
     .then(result => {
-        console.log(result);
+        req.flash('success', 'Product added to cart!');
         res.redirect('/cart');
     }).catch(err => {
       console.log(err);
@@ -136,6 +137,45 @@ exports.postCartDeleteProduct = (req, res, next) => {
       return next(error);
   });
 };
+
+/**
+ * ORDER CREATION FLOW
+ * ====================
+ * 
+ * The checkout and order process follows these steps:
+ * 
+ * 1. USER INITIATES CHECKOUT (getCheckout)
+ *    - User clicks "Order Now" from cart page
+ *    - Cart items are loaded and populated with product details
+ *    - Total price is calculated
+ *    - Stripe Checkout Session is created with line items
+ *    - User is shown checkout page with Stripe payment button
+ * 
+ * 2. STRIPE PAYMENT PROCESSING
+ *    - User clicks "Order" button which redirects to Stripe's hosted checkout
+ *    - Stripe handles card validation and payment processing
+ *    - On success: redirects to /checkout/success
+ *    - On cancel: redirects to /checkout/cancel (back to checkout page)
+ * 
+ * 3. ORDER CREATION (getCheckoutSuccess)
+ *    - Called after successful Stripe payment
+ *    - Cart items are transformed into order products format
+ *    - New Order document is created with user info and products
+ *    - Order is saved to MongoDB
+ *    - User's cart is cleared
+ *    - User is redirected to orders page with success message
+ * 
+ * 4. VIEW ORDERS (getOrders)
+ *    - Displays all orders for the logged-in user
+ *    - Each order shows order ID and list of products
+ *    - User can download PDF invoice for each order
+ * 
+ * 5. INVOICE GENERATION (getInvoice)
+ *    - Generates PDF invoice on-demand for a specific order
+ *    - Verifies user owns the order before generating
+ *    - Creates PDF with product details and total price
+ *    - Streams PDF to user and saves copy to data/invoices/
+ */
 
 exports.getCheckout= (req, res, next) => {
   let products;
@@ -206,6 +246,7 @@ exports.getCheckoutSuccess = (req, res, next) => {
       return req.user.clearCart();
     })
     .then(() => {
+      req.flash('success', 'Order placed successfully!');
       res.redirect('/orders');
     })
     .catch(err => {
@@ -251,7 +292,8 @@ exports.getOrders = (req, res, next) => {
         res.render('shop/orders', {
             path: '/orders',
             pageTitle: 'Your Orders',
-            orders: orders
+            orders: orders,
+            successMessage: req.flash('success')
         })
     })
     .catch(err => {
@@ -302,18 +344,6 @@ exports.getInvoice =(req,res, next) => {
       pdfDoc.fontSize(20).text('Total Price: $' + totalPrice);
 
     pdfDoc.end();
-
-    // fs.readFile(invoicePath, (err, data)=> {
-    //   if(err) {
-    //     return next(err);
-    //   }
-    //   res.setHeader('Content-Type', 'application/pdf');
-    //   res.setHeader('Content-Disposition', 'attachment; filename="'+ invoiceName+ '"');
-    //   res.send(data);
-    // });
-
-    // const file = fs.createReadStream(invoicePath);
-    // file.pipe(res);
   })
   .catch(err=> next(err));
 };

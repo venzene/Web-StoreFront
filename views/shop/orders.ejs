@@ -1,12 +1,22 @@
 <%- include('../includes/head.ejs') %>
 <link rel="stylesheet" href="/css/orders.css">
+<link rel="stylesheet" href="/css/main.css">
     </head>
 
     <body>
         <%- include('../includes/navigation.ejs') %>
         <main>
+            <% if (successMessage && successMessage.length > 0) { %>
+                <div class="user-message user-message--success">
+                    <%= successMessage[0] %>
+                </div>
+            <% } %>
             <% if(orders.length<=0) { %>
-            <h1>Nothing there...</h1>
+            <div class="centered empty-state">
+                <h1>No Orders Yet</h1>
+                <p>You haven't placed any orders yet. Start shopping to see your orders here!</p>
+                <a href="/products" class="btn">Browse Products</a>
+            </div>
             <% } else {%>
                 <ul class="orders">
                     <% orders.forEach(order => { %>

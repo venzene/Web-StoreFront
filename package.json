@@ -1,11 +1,12 @@
 {
   "name": "e-commerce",
   "version": "1.0.0",
-  "description": "Nope.js Project",
+  "description": "Node.js E-commerce Application",
   "main": "app.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "nodemon app.js"
+    "start": "node app.js",
+    "dev": "nodemon app.js"
   },
   "repository": {
     "type": "git",
@@ -18,23 +19,19 @@
     "body-parser": "^1.20.2",
     "connect-flash": "^0.1.1",
     "connect-mongodb-session": "^5.0.0",
-    "crypto-js": "^4.2.0",
-    "csurf": "^1.11.0",
+    "cookie-parser": "^1.4.6",
+    "csrf-csrf": "^3.0.0",
     "ejs": "^3.1.10",
     "express": "^4.19.2",
-    "express-handlebars": "^7.1.2",
     "express-session": "^1.18.0",
     "express-validator": "^7.1.0",
     "mongodb": "^6.6.1",
     "mongoose": "^8.3.4",
     "multer": "^1.4.5-lts.1",
-    "mysql2": "^3.9.7",
-    "nodemailer": "^6.9.13",
-    "nodemailer-sendgrid-transport": "^0.2.0",
-    "nodemon": "^3.1.0",
     "pdfkit": "^0.15.0",
-    "pug": "^3.0.2",
-    "sequelize": "^6.37.3",
     "stripe": "^15.7.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
   }
 }

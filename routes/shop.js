@@ -1,8 +1,6 @@
-const express =require('express');
+const express = require('express');
 
-const path = require('path');
-
-const router =express.Router();
+const router = express.Router();
 
 const shopController = require('../controllers/shop.js');
 const isAuth = require('../middleware/is-auth.js');
@@ -21,11 +19,9 @@ router.post('/cart-delete-item', isAuth, shopController.postCartDeleteProduct);
 
 router.get('/checkout', isAuth, shopController.getCheckout);
 
-router.get('/checkout/success', shopController.getCheckoutSuccess);
+router.get('/checkout/success', isAuth, shopController.getCheckoutSuccess);
 
-router.get('/checkout/cancel', shopController.getCheckout);
-
-// router.post('/create-order', isAuth, shopController.postOrder);
+router.get('/checkout/cancel', isAuth, shopController.getCheckout);
 
 router.get('/orders', isAuth, shopController.getOrders);
 

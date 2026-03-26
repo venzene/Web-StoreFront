@@ -16,9 +16,8 @@ router.post('/login',[
         .withMessage('Enter a valid email address.')
         .normalizeEmail(),
 
-    body('password', 'Please enter a valid password.')
+    body('password', 'Please enter a valid password (at least 5 characters).')
         .isLength({min: 5})
-        .isAlphanumeric()
         .trim()
 ],
 authController.postLogin);
@@ -39,10 +38,9 @@ router.post('/signup',
         })
         .normalizeEmail(),
       body('password',
-        'Please enter a password with only numbers and text and at least 5 characters.'
+        'Please enter a password with at least 5 characters.'
       )
         .isLength({ min: 5 })
-        .isAlphanumeric()
         .trim(),
       body('confirmPassword')
         .trim()

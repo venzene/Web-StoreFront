@@ -1,19 +1,10 @@
 const crypto = require('node:crypto');
 
 const User = require('../models/user');
-const nodemailer = require('nodemailer');
-const sendgridTransport = require('nodemailer-sendgrid-transport');
+const { sendEmail } = require('../util/msg91');
 const bcrypt = require('bcryptjs');
 const { validationResult } = require('express-validator');
 
-
-const transporter = nodemailer.createTransport(
-  sendgridTransport({
-    auth: {
-      api_key:'xyz' //bmsit
-    }
-  })
-);
 
 exports.getLogin = (req, res, next) => {
   let message = req.flash('error');
@@ -128,11 +119,13 @@ exports.postSignup = (req, res, next) => {
     })
     .then(result => {
       res.redirect('/login');
-      return transporter.sendMail({
+      // Send welcome email via MSG91 (non-blocking)
+      return sendEmail({
         to: email,
-        from: 'f58@bmsit.in',
         subject: 'Signup succeeded!',
-        html: '<h1>You successfully signed up!</h1>'
+        html: '<h1>You successfully signed up!</h1><p>Welcome to our e-commerce store. Start shopping now!</p>'
+      }).catch(err => {
+        console.error('Failed to send welcome email:', err.message);
       });
     })
     .catch(err => {
@@ -170,26 +163,36 @@ exports.postReset = (req, res, next) =>{
       return res.redirect('/reset');
     }
     const token = buffer.toString('hex');
-    User.findOne({email: req.body.email})
+    const userEmail = req.body.email;
+    
+    User.findOne({email: userEmail})
     .then(user => {
       if(!user) {
         req.flash('error', 'No account with that email found.');
         return res.redirect('/reset');
       }
-      user.resetToken =token;
-      user.resetTokenExpiration= Date.now() + 3600000;
+      user.resetToken = token;
+      user.resetTokenExpiration = Date.now() + 3600000;
       return user.save();
     })
     .then(result => {
+      if (!result) return; // User not found, already redirected
       res.redirect('/');
-      transporter.sendMail({
-        to: req.body.email,
-        from: 'f58@bmsit.in',
-        subject: 'Reset Password',
+      // Construct reset URL based on environment
+      const baseUrl = process.env.BASE_URL || 'http://localhost:3000';
+      // Send password reset email via MSG91 (non-blocking)
+      return sendEmail({
+        to: userEmail,
+        subject: 'Password Reset Request',
         html: `
-        <p> You requested for a password reset </p>
-        <p> Click this <a href="http://localhost:3000/reset/${token}">link<a> to set a new passowrd </p>
+          <h1>Password Reset</h1>
+          <p>You requested a password reset for your account.</p>
+          <p>Click this <a href="${baseUrl}/reset/${token}">link</a> to set a new password.</p>
+          <p>This link will expire in 1 hour.</p>
+          <p>If you did not request this, please ignore this email.</p>
         `
+      }).catch(err => {
+        console.error('Failed to send password reset email:', err.message);
       });
     })
     .catch(err => {
@@ -204,6 +207,10 @@ exports.getNewPassword = (req, res, next) => {
   const token = req.params.token;
   User.findOne({ resetToken: token, resetTokenExpiration: { $gt: Date.now() } })
     .then(user => {
+      if (!user) {
+        req.flash('error', 'Invalid or expired password reset token. Please request a new one.');
+        return res.redirect('/reset');
+      }
       let message = req.flash('error');
       if (message.length > 0) {
         message = message[0];

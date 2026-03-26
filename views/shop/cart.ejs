@@ -6,30 +6,41 @@
     <body>
         <%- include('../includes/navigation.ejs') %>
         <main>
+            <% if (successMessage && successMessage.length > 0) { %>
+                <div class="user-message user-message--success">
+                    <%= successMessage[0] %>
+                </div>
+            <% } %>
             <% if (products.length > 0) { %>
+                <% let cartTotal = 0; %>
                 <ul class="card cart__item-list">
                     <% products.forEach(p => { %>
+                        <% const itemSubtotal = p.quantity * p.productId.price; %>
+                        <% cartTotal += itemSubtotal; %>
                         <li class="cart__item">
                             <h1><%= p.productId.title %></h1>
+                            <p class="cart__item-price">Price: $<%= p.productId.price.toFixed(2) %></p>
                             <h2>Quantity: <%= p.quantity %></h2>
+                            <p class="cart__item-subtotal"><strong>Subtotal: $<%= itemSubtotal.toFixed(2) %></strong></p>
                             <form action="/cart-delete-item" method="POST">
                                 <input type="hidden" value="<%= p.productId._id %>" name="productId">
                                 <input type="hidden" name="_csrf" value="<%=csrfToken%>">
-                                <button class="btn danger" type="submit">Delete</button>
+                                <button class="btn danger" type="submit" onclick="this.disabled=true; this.textContent='Removing...'; this.form.submit();">Delete</button>
                             </form>
                         </li>
                     <% }) %>
                 </ul>
                 
-                <div class="centered">
-                    <!-- <form action="/create-order" method="post">
-                        <input type="hidden" name="_csrf" value="<%=csrfToken%>">
-                        <button type="submit" class="btn">Order Now!</button>
-                    </form> -->
+                <div class="centered cart__total">
+                    <h2>Cart Total: $<%= cartTotal.toFixed(2) %></h2>
                     <a href="/checkout" class="btn">Order Now!</a>
                 </div>
             <% } else { %>
-                <h1>No Products in Cart!</h1>
+                <div class="centered empty-state">
+                    <h1>Your Cart is Empty</h1>
+                    <p>Looks like you haven't added any products yet.</p>
+                    <a href="/products" class="btn">Browse Products</a>
+                </div>
             <% } %>
         </main>
         <%- include('../includes/end.ejs') %>
