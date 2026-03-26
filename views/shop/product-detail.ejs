@@ -11,7 +11,7 @@
             <div class="product-detail__image-container">
                 <img class="product-detail__image" src="/<%= product.imageUrl %>" alt="<%= product.title %>">
             </div>
-            <h2 class="product-detail__price">$ <%= product.price %></h2>
+            <h2 class="product-detail__price">₹<%= product.price %></h2>
             <p class="product-detail__description"><%= product.description %></p>
             <%- include('../includes/add-to-cart.ejs', {product: product}) %>
         </article>

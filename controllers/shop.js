@@ -459,13 +459,13 @@ exports.getInvoice = async (req, res, next) => {
           ' - ' +
           item.quantity +
           ' x ' +
-          '$' +
+          '₹' +
           price.toFixed(2)
         );
     });
     
     pdfDoc.text('---');
-    pdfDoc.fontSize(20).text('Total Price: $' + totalPrice.toFixed(2));
+    pdfDoc.fontSize(20).text('Total Price: ₹' + totalPrice.toFixed(2));
     
     pdfDoc.end();
   } catch (err) {

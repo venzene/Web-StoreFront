@@ -11,11 +11,13 @@ body {
   background-color: rgb(221, 215, 215);
   color: #333;
   transition: background-color 0.3s ease, color 0.3s ease;
+  min-height: 100vh;
 }
 
 main {
   padding: 1rem;
   margin: auto;
+  max-width: 1200px;
 }
 
 form {
@@ -40,15 +42,19 @@ form {
   transform: scale(1.05);
 }
 
+/* Header */
 .main-header {
   width: 100%;
-  height: 3.5rem;
+  min-height: 3.5rem;
   background-color: #34495e;
-  padding: 0 1.5rem;
+  padding: 0 1rem;
   display: flex;
   align-items: center;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   transition: background-color 0.3s ease;
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 
 .main-header__nav {
@@ -64,11 +70,12 @@ form {
   margin: 0;
   padding: 0;
   display: flex;
+  flex-wrap: wrap;
 }
 
 .main-header__item {
-  margin: 0 1rem;
-  padding: 0;
+  margin: 0 0.5rem;
+  padding: 0.25rem 0;
 }
 
 .main-header__item a,
@@ -80,6 +87,7 @@ form {
   color: white;
   cursor: pointer;
   transition: color 0.3s ease, transform 0.3s ease;
+  font-size: 0.9rem;
 }
 
 .main-header__item a:hover,
@@ -88,22 +96,23 @@ form {
 .main-header__item button:hover,
 .main-header__item button:active {
   color: #f39c12;
-  transform: scale(1.1);
 }
 
+/* Mobile Navigation */
 .mobile-nav {
-  width: 30rem;
+  width: 280px;
   height: 100vh;
-  max-width: 90%;
+  max-width: 85%;
   position: fixed;
   left: 0;
   top: 0;
   background: #ecf0f1;
-  z-index: 10;
-  padding: 2rem 1rem 1rem 2rem;
+  z-index: 200;
+  padding: 2rem 1rem 1rem 1.5rem;
   transform: translateX(-100%);
-  transition: transform 0.3s ease-out, background-color 0.3s ease;
+  transition: transform 0.3s ease-out;
   box-shadow: 2px 0 5px rgba(0, 0, 0, 0.3);
+  overflow-y: auto;
 }
 
 .mobile-nav.open {
@@ -119,7 +128,7 @@ form {
 }
 
 .mobile-nav__item {
-  margin: 1rem 0;
+  margin: 0.5rem 0;
   padding: 0;
 }
 
@@ -128,12 +137,16 @@ form {
   font: inherit;
   text-decoration: none;
   color: #34495e;
-  font-size: 1.5rem;
-  padding: 0.5rem 2rem;
+  font-size: 1.1rem;
+  padding: 0.75rem 1rem;
   background: transparent;
   border: none;
   cursor: pointer;
-  transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+  display: block;
+  width: 100%;
+  text-align: left;
+  border-radius: 5px;
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
 .mobile-nav__item a:active,
@@ -143,19 +156,18 @@ form {
 .mobile-nav__item button:active {
   background: #34495e;
   color: white;
-  border-radius: 3px;
-  transform: scale(1.05);
 }
 
 #side-menu-toggle {
   border: 1px solid white;
   font: inherit;
-  padding: 0.5rem;
+  padding: 0.5rem 0.75rem;
   display: block;
   background: transparent;
   color: white;
   cursor: pointer;
-  transition: color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+  transition: color 0.3s ease, border-color 0.3s ease;
+  font-size: 0.9rem;
 }
 
 #side-menu-toggle:focus {
@@ -166,7 +178,6 @@ form {
 #side-menu-toggle:hover {
   color: #f39c12;
   border-color: #f39c12;
-  transform: rotate(90deg);
 }
 
 .backdrop {
@@ -176,28 +187,29 @@ form {
   width: 100%;
   height: 100vh;
   background: rgba(0, 0, 0, 0.5);
-  z-index: 5;
+  z-index: 150;
   display: none;
 }
 
+/* Grid */
 .grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-around;
-  align-items: stretch;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 1rem;
+  padding: 0.5rem;
 }
 
+/* Card */
 .card {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26);
   background: white;
-  border-radius: 5px;
+  border-radius: 8px;
   overflow: hidden;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-3px);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
 }
 
@@ -219,42 +231,52 @@ form {
 
 .card__image img {
   width: 100%;
+  height: 200px;
+  object-fit: cover;
   display: block;
   transition: transform 0.3s ease;
 }
 
 .card__image img:hover {
-  transform: scale(1.05);
+  transform: scale(1.02);
 }
 
 .card__actions {
   padding: 1rem;
   text-align: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
 }
 
 .card__actions button,
 .card__actions a {
-  margin: 0 0.25rem;
+  flex: 1;
+  min-width: 80px;
+  max-width: 150px;
 }
 
+/* Button */
 .btn {
   display: inline-block;
-  padding: 0.5rem 1rem;
+  padding: 0.6rem 1rem;
   text-decoration: none;
   font: inherit;
   border: 1px solid #34495e;
   color: #34495e;
   background: white;
-  border-radius: 3px;
+  border-radius: 5px;
   cursor: pointer;
-  transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  font-size: 0.9rem;
+  text-align: center;
 }
 
 .btn:hover,
 .btn:active {
   background-color: #34495e;
   color: white;
-  transform: scale(1.1);
 }
 
 .btn.danger {
@@ -266,19 +288,20 @@ form {
 .btn.danger:active {
   background: #e74c3c;
   color: white;
-  transform: scale(1.1);
 }
 
+/* User Messages */
 .user-message {
-  margin: auto;
-  width: 90%;
+  margin: 1rem auto;
+  width: 95%;
+  max-width: 600px;
   border: 1px solid #3498db;
-  padding: 0.5rem;
-  border-radius: 3px;
+  padding: 0.75rem 1rem;
+  border-radius: 5px;
   background: #d6eaf8;
   text-align: center;
   color: #2980b9;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  font-size: 0.95rem;
 }
 
 .user-message--error {
@@ -291,20 +314,20 @@ form {
   border-color: #27ae60;
   background: #d5f5e3;
   color: #1e8449;
-  margin-bottom: 1rem;
 }
 
-/* Empty state styling */
+/* Empty state */
 .empty-state {
-  padding: 3rem 1rem;
+  padding: 2rem 1rem;
   margin: 2rem auto;
   max-width: 400px;
+  text-align: center;
 }
 
 .empty-state h1 {
   color: #34495e;
   margin-bottom: 1rem;
-  font-size: 1.8rem;
+  font-size: 1.5rem;
 }
 
 .empty-state p {
@@ -314,10 +337,79 @@ form {
 }
 
 .empty-state .btn {
-  display: inline-block;
   padding: 0.75rem 1.5rem;
 }
 
+/* Pagination */
+.pagination {
+  margin-top: 2rem;
+  text-align: center;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pagination a {
+  text-decoration: none;
+  color: #34495e;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #34495e;
+  border-radius: 5px;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  font-size: 0.9rem;
+}
+
+.pagination a:hover,
+.pagination a:active,
+.pagination a.active {
+  background: #34495e;
+  color: white;
+}
+
+.pagination a.disabled {
+  color: #ccc;
+  border-color: #ccc;
+  pointer-events: none;
+}
+
+/* ========== RESPONSIVE BREAKPOINTS ========== */
+
+/* Small phones */
+@media (max-width: 374px) {
+  .main-header {
+    padding: 0 0.5rem;
+  }
+  
+  main {
+    padding: 0.5rem;
+  }
+  
+  .card__actions {
+    flex-direction: column;
+  }
+  
+  .card__actions button,
+  .card__actions a {
+    max-width: 100%;
+  }
+}
+
+/* Phones */
+@media (min-width: 375px) and (max-width: 575px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Large phones / Small tablets */
+@media (min-width: 576px) and (max-width: 767px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Tablets and up - show desktop nav */
 @media (min-width: 768px) {
   .main-header__nav {
     display: flex;
@@ -327,43 +419,34 @@ form {
     display: none;
   }
 
-  .user-message {
-    width: 30rem;
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .card__image img {
+    height: 220px;
   }
 }
 
-.pagination {
-  margin-top: 2rem;
-  text-align: center;
+/* Desktop */
+@media (min-width: 992px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  
+  .main-header__item {
+    margin: 0 1rem;
+  }
+  
+  .main-header__item a,
+  .main-header__item button {
+    font-size: 1rem;
+  }
 }
 
-.pagination a {
-  text-decoration: none;
-  color: #34495e; /* Updated to match the primary color */
-  padding: 0.5rem 1rem; /* Added some padding for better spacing */
-  border: 1px solid #34495e; /* Updated to match the primary color */
-  margin: 0 0.5rem; /* Adjusted margin for better spacing */
-  border-radius: 5px; /* Added border radius for a modern look */
-  transition: background-color 0.3s ease, color 0.3s ease; /* Smooth transition effects */
-}
-
-.pagination a:hover,
-.pagination a:active,
-.pagination a.active {
-  background: #34495e; /* Updated to match the primary color */
-  color: white; /* Contrasting text color for hover state */
-}
-
-/* Disabled state for pagination links */
-.pagination a.disabled {
-  color: #ccc;
-  border-color: #ccc;
-  pointer-events: none; /* Prevent clicks on disabled links */
-}
-
-/* Active page link styling */
-.pagination a.active {
-  background: #34495e; /* Active link background */
-  color: white; /* Active link text color */
-  border-color: #34495e; /* Active link border color */
+/* Large desktop */
+@media (min-width: 1200px) {
+  .grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }

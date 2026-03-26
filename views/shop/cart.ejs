@@ -20,9 +20,9 @@
                         <% cartTotal += itemSubtotal; %>
                         <li class="cart__item">
                             <h1><%= p.productId.title %></h1>
-                            <p class="cart__item-price">Price: $<%= price.toFixed(2) %></p>
+                            <p class="cart__item-price">Price: ₹<%= price.toFixed(2) %></p>
                             <h2>Quantity: <%= p.quantity %></h2>
-                            <p class="cart__item-subtotal"><strong>Subtotal: $<%= itemSubtotal.toFixed(2) %></strong></p>
+                            <p class="cart__item-subtotal"><strong>Subtotal: ₹<%= itemSubtotal.toFixed(2) %></strong></p>
                             <form action="/cart-delete-item" method="POST">
                                 <input type="hidden" value="<%= p.productId.id %>" name="productId">
                                 <input type="hidden" name="_csrf" value="<%=csrfToken%>">
@@ -33,7 +33,7 @@
                 </ul>
                 
                 <div class="centered cart__total">
-                    <h2>Cart Total: $<%= cartTotal.toFixed(2) %></h2>
+                    <h2>Cart Total: ₹<%= cartTotal.toFixed(2) %></h2>
                     <a href="/checkout" class="btn">Order Now!</a>
                 </div>
             <% } else { %>
