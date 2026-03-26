@@ -1,71 +1,78 @@
+/* Auth Form Styles */
 .login-form {
   width: 100%;
-  max-width: 400px;
+  max-width: 420px;
   margin: 2rem auto;
   display: block;
-  background-color: #fff;
-  padding: 1.5rem;
-  border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  transition: box-shadow 0.3s ease;
+  background-color: var(--card-bg, #fff);
+  padding: 2rem;
+  border-radius: var(--border-radius, 10px);
+  box-shadow: var(--shadow-md, 0 4px 16px rgba(0, 0, 0, 0.1));
+  transition: box-shadow var(--transition, 0.3s ease);
 }
 
 .login-form:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-lg, 0 8px 24px rgba(0, 0, 0, 0.15));
 }
 
 .login-form h1 {
   text-align: center;
-  margin-bottom: 1.5rem;
-  color: #34495e;
-  font-size: 1.5rem;
+  margin-bottom: 1.75rem;
+  color: var(--primary-color, #34495e);
+  font-size: 1.6rem;
+  font-weight: 700;
 }
 
 .login-form .btn {
   width: 100%;
-  padding: 0.75rem;
-  margin-top: 0.5rem;
+  padding: 0.85rem;
+  margin-top: 0.75rem;
   font-size: 1rem;
+  font-weight: 600;
 }
 
 .login-form a {
   display: block;
   text-align: center;
-  margin-top: 1rem;
-  color: #34495e;
+  margin-top: 1.25rem;
+  color: var(--primary-color, #34495e);
   text-decoration: none;
+  font-weight: 500;
+  transition: color var(--transition, 0.3s ease);
 }
 
 .login-form a:hover {
+  color: var(--accent-color, #f39c12);
   text-decoration: underline;
 }
 
-/* Flash message styles */
+/* Flash message styles (extend main.css styles) */
 .user-message {
   width: 95%;
   max-width: 500px;
   margin: 1rem auto;
-  padding: 0.75rem 1rem;
-  border-radius: 5px;
+  padding: 0.85rem 1.25rem;
+  border-radius: var(--border-radius, 5px);
   text-align: center;
   font-size: 0.95rem;
+  font-weight: 500;
 }
 
 .user-message--error {
   background-color: #fdecea;
-  border: 1px solid #f5c6cb;
+  border-left: 4px solid var(--danger-color, #e74c3c);
   color: #721c24;
 }
 
 .user-message--success {
   background-color: #e6f9e9;
-  border: 1px solid #c3e6cb;
+  border-left: 4px solid var(--success-color, #27ae60);
   color: #155724;
 }
 
 .user-message--warning {
   background-color: #fff3cd;
-  border: 1px solid #ffeeba;
+  border-left: 4px solid var(--accent-color, #f39c12);
   color: #856404;
 }
 
@@ -73,21 +80,34 @@
 
 @media (max-width: 374px) {
   .login-form {
-    padding: 1rem;
-    margin: 1rem;
+    padding: 1.25rem;
+    margin: 1rem 0.75rem;
   }
   
   .login-form h1 {
-    font-size: 1.25rem;
+    font-size: 1.3rem;
+    margin-bottom: 1.25rem;
   }
 }
 
 @media (min-width: 768px) {
   .login-form {
-    padding: 2rem;
+    padding: 2.5rem;
+    margin-top: 3rem;
   }
   
   .login-form h1 {
-    font-size: 1.75rem;
+    font-size: 1.85rem;
+  }
+}
+
+/* Touch device optimizations */
+@media (hover: none) and (pointer: coarse) {
+  .login-form .btn {
+    min-height: 48px;
+  }
+  
+  .login-form:hover {
+    box-shadow: var(--shadow-md, 0 4px 16px rgba(0, 0, 0, 0.1));
   }
 }

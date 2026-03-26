@@ -1,3 +1,4 @@
+/* Orders List */
 .orders {
   list-style: none;
   padding: 0;
@@ -5,33 +6,44 @@
   max-width: 800px;
 }
 
+/* Order Item */
 .orders__item {
-  background-color: #fff;
+  background-color: var(--card-bg, #fff);
   border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  padding: 1rem;
+  border-radius: var(--border-radius, 8px);
+  padding: 1.25rem;
   margin-bottom: 1rem;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition: transform var(--transition, 0.3s ease), box-shadow var(--transition, 0.3s ease);
 }
 
 .orders__item:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-md, 0 4px 12px rgba(0, 0, 0, 0.1));
 }
 
 .orders__item h1 {
   margin: 0 0 1rem 0;
   font-size: 1rem;
-  color: #333;
+  color: var(--text-color, #333);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  font-weight: 600;
 }
 
 .orders__item h1 .btn {
   align-self: flex-start;
+  background: var(--primary-color, #34495e);
+  border-color: var(--primary-color, #34495e);
+  color: white;
 }
 
+.orders__item h1 .btn:hover {
+  background: var(--primary-dark, #2c3e50);
+  border-color: var(--primary-dark, #2c3e50);
+}
+
+/* Products within order */
 .orders__products {
   list-style: none;
   margin: 0;
@@ -39,14 +51,15 @@
 }
 
 .orders__products-item {
-  background-color: #f8f9fa;
+  background-color: var(--bg-color, #f8f9fa);
   border: 1px solid #e0e0e0;
-  color: #333;
-  padding: 0.75rem;
+  color: var(--text-color, #333);
+  padding: 0.85rem 1rem;
   margin: 0.5rem 0;
-  border-radius: 5px;
+  border-radius: var(--border-radius, 5px);
   font-size: 0.95rem;
-  transition: background-color 0.3s ease;
+  transition: background-color var(--transition, 0.3s ease);
+  font-weight: 500;
 }
 
 .orders__products-item:hover {
@@ -57,7 +70,7 @@
 
 @media (max-width: 374px) {
   .orders__item {
-    padding: 0.75rem;
+    padding: 1rem;
   }
   
   .orders__item h1 {
@@ -65,7 +78,7 @@
   }
   
   .orders__products-item {
-    padding: 0.6rem;
+    padding: 0.7rem;
     font-size: 0.85rem;
   }
 }
@@ -80,10 +93,25 @@
 
 @media (min-width: 768px) {
   .orders__item {
-    padding: 1.5rem;
+    padding: 1.75rem;
   }
   
   .orders__item h1 {
     font-size: 1.1rem;
+  }
+  
+  .orders__products-item {
+    padding: 1rem 1.25rem;
+  }
+}
+
+/* Touch device optimizations */
+@media (hover: none) and (pointer: coarse) {
+  .orders__item:hover {
+    transform: none;
+  }
+  
+  .orders__item h1 .btn {
+    min-height: 44px;
   }
 }

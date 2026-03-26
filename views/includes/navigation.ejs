@@ -1,44 +1,49 @@
 <div class="backdrop"></div>
 <header class="main-header">
-    <button id="side-menu-toggle">Menu</button>
-    <nav class="main-header__nav">
-        <ul class="main-header__item-list">
-            <li class="main-header__item">
-                <a class="<%= path === '/' ? 'active' : '' %>" href="/">Shop</a>
-            </li>
-            <li class="main-header__item">
-                <a class="<%= path === '/products' ? 'active' : '' %>" href="/products">Products</a>
-            </li>
+    <!-- Logo/Brand -->
+    <a href="/" class="brand">WebStore</a>
+    
+    <!-- Mobile: Auth buttons (right side, always visible) -->
+    <div class="mobile-auth">
+        <% if (!isAuthenticated) { %>
+            <a href="/login" class="btn btn--small <%= path === '/login' ? 'active' : '' %>">Login</a>
+            <a href="/signup" class="btn btn--small btn--outline <%= path === '/signup' ? 'active' : '' %>">Signup</a>
+        <% } else { %>
+            <form action="/logout" method="post" class="logout-form">
+                <input type="hidden" name="_csrf" value="<%=csrfToken%>">
+                <button type="submit" class="btn btn--small btn--danger">Logout</button>
+            </form>
+        <% } %>
+    </div>
+    
+    <!-- Hamburger Menu Button (mobile only) -->
+    <button id="hamburger-btn" class="hamburger" aria-label="Toggle menu" aria-expanded="false">
+        <span class="hamburger__line"></span>
+        <span class="hamburger__line"></span>
+        <span class="hamburger__line"></span>
+    </button>
+    
+    <!-- Desktop Navigation -->
+    <nav class="desktop-nav">
+        <ul class="desktop-nav__list">
+            <li><a class="<%= path === '/' ? 'active' : '' %>" href="/">Shop</a></li>
+            <li><a class="<%= path === '/products' ? 'active' : '' %>" href="/products">Products</a></li>
             <% if (isAuthenticated) { %>
-                <li class="main-header__item">
-                    <a class="<%= path === '/cart' ? 'active' : '' %>" href="/cart">Cart</a>
-                </li>
-                <li class="main-header__item">
-                    <a class="<%= path === '/orders' ? 'active' : '' %>" href="/orders">Orders</a>
-                </li>
-                <li class="main-header__item">
-                    <a class="<%= path === '/admin/add-product' ? 'active' : '' %>" href="/admin/add-product">Add Product
-                    </a>
-                </li>
-                <li class="main-header__item">
-                    <a class="<%= path === '/admin/products' ? 'active' : '' %>" href="/admin/products">Admin Products
-                    </a>
-                </li>
+                <li><a class="<%= path === '/cart' ? 'active' : '' %>" href="/cart">Cart</a></li>
+                <li><a class="<%= path === '/orders' ? 'active' : '' %>" href="/orders">Orders</a></li>
+                <li><a class="<%= path === '/admin/add-product' ? 'active' : '' %>" href="/admin/add-product">Add Product</a></li>
+                <li><a class="<%= path === '/admin/products' ? 'active' : '' %>" href="/admin/products">Admin Products</a></li>
             <% } %>
         </ul>
-        <ul class="main-header__item-list">
+        <ul class="desktop-nav__list desktop-nav__auth">
             <% if (!isAuthenticated) { %>
-                <li class="main-header__item">
-                    <a class="<%= path === '/login' ? 'active' : '' %>" href="/login">Login</a>
-                </li>
-                <li class="main-header__item">
-                    <a class="<%= path === '/signup' ? 'active' : '' %>" href="/signup">Signup</a>
-                </li>
+                <li><a class="btn btn--nav <%= path === '/login' ? 'active' : '' %>" href="/login">Login</a></li>
+                <li><a class="btn btn--nav btn--primary <%= path === '/signup' ? 'active' : '' %>" href="/signup">Signup</a></li>
             <% } else { %>
-                <li class="main-header__item">
+                <li>
                     <form action="/logout" method="post">
                         <input type="hidden" name="_csrf" value="<%=csrfToken%>">
-                        <button type="submit">Logout</button>
+                        <button type="submit" class="btn btn--nav btn--danger">Logout</button>
                     </form>
                 </li>
             <% } %>
@@ -46,43 +51,45 @@
     </nav>
 </header>
 
-<nav class="mobile-nav">
-    <ul class="mobile-nav__item-list">
-        <li class="mobile-nav__item">
-            <a class="<%= path === '/' ? 'active' : '' %>" href="/">Shop</a>
+<!-- Mobile Slide-out Navigation -->
+<nav class="mobile-nav" aria-hidden="true">
+    <div class="mobile-nav__header">
+        <span class="mobile-nav__title">Menu</span>
+        <button id="close-menu-btn" class="mobile-nav__close" aria-label="Close menu">&times;</button>
+    </div>
+    <ul class="mobile-nav__list">
+        <li>
+            <a class="<%= path === '/' ? 'active' : '' %>" href="/">
+                <span class="nav-icon">&#127968;</span> Shop
+            </a>
         </li>
-        <li class="mobile-nav__item">
-            <a class="<%= path === '/products' ? 'active' : '' %>" href="/products">Products</a>
+        <li>
+            <a class="<%= path === '/products' ? 'active' : '' %>" href="/products">
+                <span class="nav-icon">&#128722;</span> Products
+            </a>
         </li>
         <% if (isAuthenticated) { %>
-            <li class="mobile-nav__item">
-                <a class="<%= path === '/cart' ? 'active' : '' %>" href="/cart">Cart</a>
-            </li>
-            <li class="mobile-nav__item">
-                <a class="<%= path === '/orders' ? 'active' : '' %>" href="/orders">Orders</a>
-            </li>
-            <li class="mobile-nav__item">
-                <a class="<%= path === '/admin/add-product' ? 'active' : '' %>" href="/admin/add-product">Add Product
+            <li>
+                <a class="<%= path === '/cart' ? 'active' : '' %>" href="/cart">
+                    <span class="nav-icon">&#128722;</span> Cart
                 </a>
             </li>
-            <li class="mobile-nav__item">
-                <a class="<%= path === '/admin/products' ? 'active' : '' %>" href="/admin/products">Admin Products
+            <li>
+                <a class="<%= path === '/orders' ? 'active' : '' %>" href="/orders">
+                    <span class="nav-icon">&#128230;</span> Orders
                 </a>
             </li>
-        <% } %>
-        <% if (!isAuthenticated) { %>
-            <li class="mobile-nav__item">
-                <a class="<%= path === '/login' ? 'active' : '' %>" href="/login">Login</a>
+            <li class="mobile-nav__divider"></li>
+            <li class="mobile-nav__section-title">Admin</li>
+            <li>
+                <a class="<%= path === '/admin/add-product' ? 'active' : '' %>" href="/admin/add-product">
+                    <span class="nav-icon">&#10133;</span> Add Product
+                </a>
             </li>
-            <li class="mobile-nav__item">
-                <a class="<%= path === '/signup' ? 'active' : '' %>" href="/signup">Signup</a>
-            </li>
-        <% } else { %>
-            <li class="mobile-nav__item">
-                <form action="/logout" method="post">
-                    <input type="hidden" name="_csrf" value="<%=csrfToken%>">
-                    <button type="submit">Logout</button>
-                </form>
+            <li>
+                <a class="<%= path === '/admin/products' ? 'active' : '' %>" href="/admin/products">
+                    <span class="nav-icon">&#128221;</span> Manage Products
+                </a>
             </li>
         <% } %>
     </ul>
