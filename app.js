@@ -42,16 +42,17 @@ const sessionStore = new pgSession({
 
 // CSRF Protection setup using double-submit cookie pattern
 // This replaces the deprecated 'csurf' package
-const isProduction = process.env.NODE_ENV === 'production';
+// Use HTTPS mode only when explicitly enabled (for sites with SSL)
+const useHttps = process.env.USE_HTTPS === 'true';
 const { doubleCsrfProtection, generateToken } = doubleCsrf({
     getSecret: () => SESSION_SECRET,  // Use session secret for CSRF token generation
-    // __Host- prefix requires HTTPS, so only use it in production
-    cookieName: isProduction ? '__Host-psifi.x-csrf-token' : 'x-csrf-token',
+    // __Host- prefix requires HTTPS, so only use it when HTTPS is enabled
+    cookieName: useHttps ? '__Host-psifi.x-csrf-token' : 'x-csrf-token',
     cookieOptions: {
         httpOnly: true,      // Prevent JavaScript access to cookie
-        sameSite: 'strict',  // Only send cookie for same-site requests
+        sameSite: 'lax',     // Allow same-site and top-level navigation
         path: '/',
-        secure: isProduction  // HTTPS only in production
+        secure: useHttps     // HTTPS only when enabled
     },
     // Look for CSRF token in request body or headers
     getTokenFromRequest: (req) => req.body._csrf || req.headers['x-csrf-token']
